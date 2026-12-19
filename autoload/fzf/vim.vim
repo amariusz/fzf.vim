@@ -434,6 +434,12 @@ function! s:fzf(name, opts, extra)
   endtry
 endfunction
 
+" Run fzf with a custom spec in the same way as the built-in commands
+" fzf#vim#run(name, spec, [spec dict], [fullscreen bool])
+function! fzf#vim#run(name, spec, ...)
+  return s:fzf(a:name, a:spec, a:000)
+endfunction
+
 let s:default_action = {
       \ 'ctrl-t': 'tab split',
       \ 'ctrl-x': 'split',

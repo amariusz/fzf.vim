@@ -406,6 +406,28 @@ command! -bang -nargs=* GGrep
   \   fzf#vim#with_preview({'dir': systemlist('git rev-parse --show-toplevel')[0]}), <bang>0)
 ```
 
+#### Example: Command with a custom sink
+
+`fzf#wrap` ignores `g:fzf_action` if the spec has its own `sink*`. Use
+`fzf#vim#run(name, spec, [fullscreen bool])` instead to run a custom spec in
+the same way as the built-in commands. The first item of the list passed to
+`sink*` is the key pressed, or an empty string for `enter`.
+
+```vim
+" Open a script listed in :scriptnames
+function! s:scriptnames_sink(lines)
+  if len(a:lines) < 2
+    return
+  endif
+  let cmd = get({'ctrl-t': 'tabedit', 'ctrl-x': 'split', 'ctrl-v': 'vsplit'}, a:lines[0], 'edit')
+  execute cmd matchstr(a:lines[1], ': \zs.*')
+endfunction
+
+command! -bang Scriptnames call fzf#vim#run('scriptnames', {
+  \ 'source': split(execute('scriptnames'), "\n"),
+  \ 'sink*': function('s:scriptnames_sink')}, <bang>0)
+```
+
 Mappings
 --------
 
